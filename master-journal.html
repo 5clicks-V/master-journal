@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Личный кабинет мастера | Журнал слотов</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;      
+        }
+
+        body {
+            font-family: -apple-system, 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f5f7fb;
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px 14px 32px 14px;
+        }
+
+        .card-block {
+            background: white;
+            border-radius: 28px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            margin-bottom: 20px;
+            border: 1px solid #eef2f6;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+            color: #0f172a;
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            margin: 14px 0 10px 0;
+            color: #1e293b;
+        }
+
+        .add-appointment-grid {
+            display: flex;
+            gap: 14px;
+            align-items: stretch;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .date-widget {
+            flex: 1;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 28px;
+            padding: 20px 12px;
+            color: white;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 140px;
+        }
+        .date-widget .date-small {
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            margin-bottom: 8px;
+        }
+        .date-widget .time-large {
+            font-size: 2.8rem;
+            font-weight: 800;
+            font-family: monospace;
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+        .add-button-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: stretch;
+        }
+        .btn-add-large {
+            background: #2c6e9e;
+            color: white;
+            border: none;
+            width: 100%;
+            border-radius: 28px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 4px 0 #1e4a6e;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 140px;
+        }
+        .btn-add-large:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #1e4a6e;
+        }
+
+        .slot-item {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 14px 16px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            transition: 0.15s;
+            cursor: pointer;
+        }
+        .slot-item.occupied {
+            background: #fefce8;
+            border-left: 6px solid #facc15;
+        }
+        .slot-item.free {
+            background: #f1f5f9;
+            border-left: 6px solid #cbd5e1;
+        }
+        .slot-item.free:active {
+            background: #e2e8f0;
+            transform: scale(0.99);
+        }
+        .slot-item.past {
+            background: #e2e8f0;
+            border-left: 6px solid #94a3b8;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .slot-item.past:active {
+            transform: none;
+        }
+        .slot-time {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1e293b;
+            min-width: 70px;
+        }
+        .slot-info {
+            flex: 2;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+        .slot-status {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 30px;
+            background: #e2e8f0;
+        }
+        .slot-status.free {
+            background: #22c55e20;
+            color: #166534;
+        }
+        .slot-status.occupied {
+            background: #facc1520;
+            color: #854d0e;
+        }
+        .slot-status.past {
+            background: #94a3b820;
+            color: #475569;
+        }
+        .service-item {
+            background: #f1f5f9;
+            border-left: 6px solid #3b82f6;
+            padding: 12px 14px;
+            margin: 8px 0;
+            border-radius: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .service-info {
+            flex: 1;
+        }
+        .service-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .service-details {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .service-price {
+            color: #2c6e9e;
+            font-weight: 500;
+        }
+        .service-duration {
+            color: #f59e0b;
+        }
+        .empty-message {
+            color: #6c757d;
+            font-style: italic;
+            padding: 24px 0;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 40px;
+            color: #94a3b8;
+        }
+        .delete-btn:active {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .edit-service-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 40px;
+            color: #2c6e9e;
+        }
+        .service-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 36px;
+            max-width: 500px;
+            width: 100%;
+            padding: 24px 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: modalFade 0.2s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #94a3b8;
+            padding: 8px;
+            min-width: 44px;
+        }
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .modal-field label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #475569;
+        }
+        .modal-field input, .modal-field select, .modal-field textarea {
+            padding: 14px 16px;
+            border-radius: 32px;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+            background: white;
+            width: 100%;
+            font-family: inherit;
+        }
+        .modal-field textarea {
+            border-radius: 24px;
+            resize: vertical;
+        }
+        .time-button {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 14px 16px;
+            border-radius: 32px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .time-button:active {
+            background: #e2e8f0;
+        }
+        .services-quick {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 5px 0;
+        }
+        .service-quick-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            flex: 1;
+            text-align: center;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .btn-save {
+            background: #2c6e9e;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            font-size: 1rem;
+        }
+        .btn-cancel {
+            background: #e2e8f0;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            flex: 1;
+            font-size: 1rem;
+        }
+        .btn-reset-mode {
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+        .btn-star-modal {
+            background: linear-gradient(135deg, #ffd966, #ffb347);
+            color: #2c1a0c;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            font-size: 1rem;
+        }
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 16px;
+            font-size: 0.95rem;
+        }
+        .btn-add-service {
+            background: #2c6e9e;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+        .duration-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .duration-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            flex: 1;
+            text-align: center;
+            transition: 0.1s;
+        }
+        .duration-btn.active-duration {
+            background: #2c6e9e;
+            color: white;
+            border-color: #2c6e9e;
+        }
+        .duration-btn:active {
+            transform: scale(0.97);
+        }
+        .date-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .date-nav-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            flex: 1;
+            text-align: center;
+            transition: 0.1s;
+        }
+        .date-nav-btn.active {
+            background: #2c6e9e;
+            color: white;
+            border-color: #2c6e9e;
+        }
+        .date-nav-btn:active {
+            transform: scale(0.97);
+        }
+
+        .calendar-modal .modal-content {
+            max-width: 400px;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+        }
+        .calendar-day {
+            background: #f1f5f9;
+            padding: 12px 8px;
+            border-radius: 40px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .calendar-day.disabled {
+            opacity: 0.4;
+            background: #e2e8f0;
+            cursor: not-allowed;
+        }
+        .calendar-day.selected {
+            background: #2c6e9e;
+            color: white;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .calendar-month-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px 16px;
+        }
+
+        .card-modal .modal-content {
+            max-width: 450px;
+        }
+        .card-info {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 18px;
+            margin: 8px 0;
+        }
+        .card-info-row {
+            display: flex;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .card-info-label {
+            font-weight: 600;
+            width: 85px;
+            color: #475569;
+            font-size: 0.85rem;
+        }
+        .card-info-value {
+            flex: 1;
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+        .btn-call-card {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 16px;
+        }
+        .btn-delete-card {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 12px;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .work-hours-preview {
+            background: #eef2ff;
+            border-radius: 24px;
+            padding: 12px 16px;
+            margin-top: 16px;
+        }
+        .schedule-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .schedule-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 10px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .schedule-btn.active-schedule {
+            background: #2c6e9e;
+            color: white;
+        }
+        .weekdays-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .weekday-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            padding: 8px 14px;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+        }
+        .weekday-check input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .shift-type-selector {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .shift-type-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.1s;
+            flex: 1;
+            text-align: center;
+        }
+        .shift-type-btn.active-shift-type {
+            background: #2c6e9e;
+            color: white;
+            border-color: #2c6e9e;
+        }
+        .shift-time-group {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 12px;
+            margin-top: 10px;
+            border-left: 4px solid #2c6e9e;
+        }
+        .shift-time-group label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #1e293b;
+        }
+        hr {
+            margin: 16px 0;
+            border-top: 1px solid #e2e8f0;
+        }
+        .info-note {
+            font-size: 12px;
+            color: #4b5563;
+            margin-top: 12px;
+            padding: 8px;
+            background: #fef9e3;
+            border-radius: 16px;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #cbd5e1;
+            padding: 8px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .shift-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 4px 8px 4px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+        .shift-label {
+            color: #64748b;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .shift-hours-text {
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .shift-edit-btn {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 30px;
+            transition: 0.1s;
+            color: #64748b;
+        }
+        .shift-edit-btn:active {
+            background: #e2e8f0;
+        }
+        .shift-cancelled-badge {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 16px 22px;
+            border-top: 1px solid #e2e8f0;
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #64748b;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 40px;
+        }
+        .nav-item .nav-icon {
+            font-size: 1.6rem;
+        }
+        .nav-item.active {
+            color: #2c6e9e;
+            background: #eef2ff;
+        }
+        .nav-item.star-hour-item {
+            background: linear-gradient(135deg, #ffd966, #ffb347);
+            color: #2c1a0c;
+        }
+        .tab {
+            display: none;
+            animation: fadeSlide 0.2s ease;
+        }
+        .active-tab {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        @media (max-width: 480px) {
+            .main-content { padding: 12px; }
+            .card-block { padding: 16px; }
+            .date-widget .time-large { font-size: 2.2rem; }
+            .slot-time { font-size: 0.9rem; min-width: 60px; }
+            .calendar-grid { gap: 4px; }
+            .calendar-day { padding: 8px 4px; font-size: 0.8rem; }
+            .duration-buttons { gap: 6px; }
+            .duration-btn { padding: 8px 12px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="main-content">
+    <div id="work-tab" class="tab active-tab">
+        <div class="card-block">
+            <div class="flex-between">
+                <h2>📒 Журнал слотов</h2>
+                <div id="shiftDisplayBlock"></div>
+            </div>
+            <div class="add-appointment-grid">
+                <div class="date-widget">
+                    <div class="date-small" id="dateSmall">--</div>
+                    <div class="time-large" id="timeLarge">--:--</div>
+                </div>
+                <div class="add-button-wrapper">
+                    <button class="btn-add-large" id="openModalBtn"><span>➕</span><span>Запись</span></button>
+                </div>
+            </div>
+            <hr>
+            <div class="date-nav">
+                <button class="date-nav-btn" id="todaySlotsBtn">📅 Сегодня</button>
+                <button class="date-nav-btn" id="tomorrowSlotsBtn">📅 Завтра</button>
+                <button class="date-nav-btn" id="selectDateBtn">📅 Выбрать дату</button>
+            </div>
+            <h3>⏰ Расписание на <span id="currentDateLabel">сегодня</span></h3>
+            <div id="slotsContainer"><ul id="slotsList" style="list-style: none; padding-left: 0;"></ul></div>
+        </div>
+    </div>
+
+    <div id="settings-tab" class="tab">
+        <div class="card-block">
+            <h2>⚙️ Настройки</h2>
+            
+            <!-- ГРАФИК РАБОЧИХ ДНЕЙ -->
+            <div style="margin-bottom: 24px;">
+                <h3>📅 Рабочие дни</h3>
+                <div class="schedule-selector">
+                    <button type="button" class="schedule-btn" data-schedule="5/2">5/2 (пн-пт)</button>
+                    <button type="button" class="schedule-btn" data-schedule="6/1">6/1 (вс-пт)</button>
+                    <button type="button" class="schedule-btn" data-schedule="2/2">2/2 (цикл)</button>
+                    <button type="button" class="schedule-btn" data-schedule="custom">📅 Другой</button>
+                </div>
+                <div id="customDaysPanel" style="display: none; margin-top: 16px;">
+                    <label>Выберите рабочие дни:</label>
+                    <div class="weekdays-row" id="weekdaysContainer"></div>
+                    <button class="btn-outline" onclick="saveCustomSchedule()">Применить</button>
+                </div>
+                <div id="scheduleInfo" class="info-note" style="margin-top: 16px;">
+                    📌 Текущий график дней: <strong id="currentScheduleLabel">5/2</strong>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <!-- СМЕННОСТЬ -->
+            <div style="margin-bottom: 24px;">
+                <h3>👥 Сменность (чередование)</h3>
+                <div class="shift-type-selector">
+                    <button type="button" class="shift-type-btn" data-shift="1">👤 1 смена (каждый день одинаково)</button>
+                    <button type="button" class="shift-type-btn" data-shift="2">🔄 2 смены (чередование)</button>
+                </div>
+                
+                <div id="singleShiftBlock">
+                    <div class="work-hours-preview" style="margin-top: 0;">
+                        <div><strong>🕒 Часы работы (каждый день)</strong></div>
+                        <div style="margin-top: 8px; display: flex; gap: 10px; align-items: center;">
+                            <input type="time" id="workStart" value="09:00" style="flex:1">
+                            <span>—</span>
+                            <input type="time" id="workEnd" value="21:00" style="flex:1">
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="doubleShiftBlock" style="display: none;">
+                    <div class="info-note" style="margin-bottom: 12px; background:#eef2ff;">
+                        🔄 Дни чередуются: сегодня Смена 1, завтра Смена 2, послезавтра Смена 1 и т.д.
+                    </div>
+                    <div class="shift-time-group">
+                        <label>🟢 Смена 1 (нечетные дни)</label>
+                        <div style="display: flex; gap: 10px; margin-top: 8px;">
+                            <input type="time" id="shift1Start" value="09:00" style="flex:1">
+                            <span>—</span>
+                            <input type="time" id="shift1End" value="14:00" style="flex:1">
+                        </div>
+                    </div>
+                    <div class="shift-time-group" style="border-left-color: #f59e0b;">
+                        <label>🟠 Смена 2 (четные дни)</label>
+                        <div style="display: flex; gap: 10px; margin-top: 8px;">
+                            <input type="time" id="shift2Start" value="14:00" style="flex:1">
+                            <span>—</span>
+                            <input type="time" id="shift2End" value="21:00" style="flex:1">
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn-save" id="saveShiftSettingsBtn" style="margin-top: 16px; width: 100%;">💾 Сохранить настройки смен</button>
+            </div>
+            
+            <hr>
+            
+            <!-- УСЛУГИ -->
+            <div>
+                <h3>💼 Услуги</h3>
+                <button class="btn-add-service" id="openAddServiceModalBtn">➕ Добавить услугу</button>
+                <ul id="serviceList" style="list-style: none; padding-left: 0;"></ul>
+            </div>
+            
+            <button class="btn-reset" onclick="resetAllData()">🔄 Сбросить все данные</button>
+            <p style="font-size: 12px; margin-top: 12px; color: #64748b;">⭐ Звёздный час в нижней панели</p>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка новой записи -->
+<div id="addModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><span>➕ Новая запись</span><button class="modal-close" onclick="closeModal('addModal')">✕</button></div>
+        <div class="modal-body">
+            <div class="modal-field"><label>Имя клиента</label><input type="text" id="modalClientName" placeholder="Анна С."></div>
+            <div class="modal-field"><label>Телефон</label><input type="tel" id="modalClientPhone" placeholder="+7 (XXX) XXX-XX-XX"></div>
+            <div class="modal-field"><label>Быстрый выбор услуги</label><div class="services-quick" id="quickServices"></div></div>
+            <div class="modal-field"><label>или выберите из списка</label><select id="modalServiceSelect"><option value="">-- Все услуги --</option></select></div>
+            <div class="modal-field"><label>Дата и время</label><div class="time-button" id="timeSelectButton"><span>📅 Выбрать</span><span id="selectedTimeDisplay">не выбрано</span></div></div>
+        </div>
+        <div class="modal-actions"><button class="btn-cancel" onclick="closeModal('addModal')">Отмена</button><button class="btn-save" id="saveAppointmentBtn">Добавить</button></div>
+    </div>
+</div>
+
+<!-- Модалка добавления услуги -->
+<div id="addServiceModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><span>➕ Новая услуга</span><button class="modal-close" onclick="closeModal('addServiceModal')">✕</button></div>
+        <div class="modal-body">
+            <div class="modal-field">
+                <label>Название услуги</label>
+                <input type="text" id="newServiceName" placeholder="Например: Стрижка">
+            </div>
+            <div class="modal-field">
+                <label>Цена (₽)</label>
+                <input type="number" id="newServicePrice" placeholder="Например: 1500">
+            </div>
+            <div class="modal-field">
+                <label>Время исполнения</label>
+                <div class="duration-buttons" id="newDurationButtons">
+                    <button type="button" class="duration-btn" data-duration="0.5">30 мин</button>
+                    <button type="button" class="duration-btn" data-duration="1">1 ч</button>
+                    <button type="button" class="duration-btn" data-duration="1.5">1.5 ч</button>
+                    <button type="button" class="duration-btn" data-duration="2">2 ч</button>
+                    <button type="button" class="duration-btn" data-duration="2.5">2.5 ч</button>
+                    <button type="button" class="duration-btn" data-duration="3">3 ч</button>
+                </div>
+                <input type="hidden" id="newServiceDuration" value="1">
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal('addServiceModal')">Отмена</button>
+            <button class="btn-save" id="confirmAddServiceBtn">Добавить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка редактирования услуги -->
+<div id="editServiceModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><span>✏️ Редактировать услугу</span><button class="modal-close" onclick="closeModal('editServiceModal')">✕</button></div>
+        <div class="modal-body">
+            <div class="modal-field">
+                <label>Название услуги</label>
+                <input type="text" id="editServiceName" placeholder="Название">
+            </div>
+            <div class="modal-field">
+                <label>Цена (₽)</label>
+                <input type="number" id="editServicePrice" placeholder="Цена">
+            </div>
+            <div class="modal-field">
+                <label>Время исполнения</label>
+                <div class="duration-buttons" id="editDurationButtons">
+                    <button type="button" class="duration-btn" data-duration="0.5">30 мин</button>
+                    <button type="button" class="duration-btn" data-duration="1">1 ч</button>
+                    <button type="button" class="duration-btn" data-duration="1.5">1.5 ч</button>
+                    <button type="button" class="duration-btn" data-duration="2">2 ч</button>
+                    <button type="button" class="duration-btn" data-duration="2.5">2.5 ч</button>
+                    <button type="button" class="duration-btn" data-duration="3">3 ч</button>
+                </div>
+                <input type="hidden" id="editServiceDuration" value="1">
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal('editServiceModal')">Отмена</button>
+            <button class="btn-save" id="confirmEditServiceBtn">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Календарь выбора даты и времени -->
+<div id="timePickerModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><span>📅 Выберите дату и время</span><button class="modal-close" onclick="closeModal('timePickerModal')">✕</button></div>
+        <div class="modal-body">
+            <div class="date-selector" id="dateSelector"></div>
+            <div class="slots-grid" id="slotsGrid"></div>
+        </div>
+        <div class="modal-actions"><button class="btn-cancel" onclick="closeModal('timePickerModal')">Назад</button></div>
+    </div>
+</div>
+
+<!-- Календарь выбора ТОЛЬКО ДАТЫ для навигации -->
+<div id="calendarModal" class="modal calendar-modal">
+    <div class="modal-content">
+        <div class="modal-header"><span>📅 Выберите дату</span><button class="modal-close" onclick="closeModal('calendarModal')">✕</button></div>
+        <div class="modal-body">
+            <div class="calendar-header">
+                <button class="calendar-month-btn" id="prevMonthBtn">◀</button>
+                <span id="calendarMonthYear" style="font-weight:600;"></span>
+                <button class="calendar-month-btn" id="nextMonthBtn">▶</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+        <div class="modal-actions"><button class="btn-cancel" onclick="closeModal('calendarModal')">Закрыть</button></div>
+    </div>
+</div>
+
+<!-- Модалка свободного слота -->
+<div id="freeSlotModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header"><span>⏰ Свободное время</span><button class="modal-close" onclick="closeModal('freeSlotModal')">✕</button></div>
+        <div class="modal-body">
+            <p style="text-align:center; font-size:1.3rem; font-weight:600; margin-bottom:16px;" id="freeSlotTime">--:--</p>
+            <div class="modal-actions" style="flex-direction:column; gap:12px;">
+                <button class="btn-save" id="newFromFreeBtn">➕ Новая запись</button>
+                <button class="btn-star-modal" id="starForThisSlotBtn">⭐ Звёздный час (только на это время)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Карточка записи -->
+<div id="cardModal" class="modal card-modal">
+    <div class="modal-content">
+        <div class="modal-header"><span>📋 Карточка</span><button class="modal-close" onclick="closeModal('cardModal')">✕</button></div>
+        <div class="modal-body"><div class="card-info" id="cardInfo"></div></div>
+    </div>
+</div>
+
+<!-- Модалка изменения смены -->
+<div id="shiftModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>🕐 Режим смены (сегодня)</span>
+            <button class="modal-close" onclick="closeModal('shiftModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="info-note" style="background:#eef2ff; margin-bottom:8px;">
+                📌 Настройки ниже действуют ТОЛЬКО на сегодня. Завтра вернутся обычные часы из настроек.
+            </div>
+            <div class="modal-field">
+                <label>Режим на сегодня</label>
+                <select id="shiftModeSelect">
+                    <option value="default">🟢 Обычный режим (как в настройках)</option>
+                    <option value="custom">⏰ Свой режим (изменить часы)</option>
+                    <option value="cancelled">🔴 Смена отменена (болезнь)</option>
+                </select>
+            </div>
+            <div id="customHoursBlock" style="display:none;">
+                <div class="modal-field">
+                    <label>Начало смены (сегодня)</label>
+                    <input type="time" id="shiftStartTime" value="09:00">
+                </div>
+                <div class="modal-field">
+                    <label>Конец смены (сегодня)</label>
+                    <input type="time" id="shiftEndTime" value="21:00">
+                </div>
+            </div>
+            <div id="cancelReasonBlock" style="display:none;">
+                <div class="modal-field">
+                    <label>Причина отмены</label>
+                    <textarea id="cancelReason" rows="2" placeholder="Например: болезнь..."></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal('shiftModal')">Отмена</button>
+            <button class="btn-save" id="saveShiftBtn">Применить на сегодня</button>
+        </div>
+        <button class="btn-reset-mode" id="resetShiftBtn">🔄 Сбросить временный режим</button>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <button class="nav-item" data-tab="work"><span class="nav-icon">📋</span><span>Журнал</span></button>
+    <button class="nav-item star-hour-item" id="starHourBtn"><span class="nav-icon">⭐</span><span>Звёздный час</span></button>
+    <button class="nav-item" data-tab="settings"><span class="nav-icon">⚙️</span><span>Настройки</span></button>
+</div>
+
+<script>
+    let appointments = [], services = [];
+    let workSchedule = { type: "5/2", workingDays: [1,2,3,4,5], customRaw: [1,2,3,4,5] };
+    
+    let shiftType = "1";
+    let workStartHour = "09:00", workEndHour = "21:00";
+    let shift1Start = "09:00", shift1End = "14:00";
+    let shift2Start = "14:00", shift2End = "21:00";
+    
+    let selectedDateTime = null;
+    let currentViewDate = new Date();
+    let calendarCurrentDate = new Date();
+    
+    let tempShiftMode = "default";
+    let tempShiftStart = "";
+    let tempShiftEnd = "";
+    let tempCancelReason = "";
+    
+    let editingServiceIndex = null;
+
+    const getTodayStr = (date = new Date()) => `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2,'0')}-${date.getDate().toString().padStart(2,'0')}`;
+    const formatDateLabel = (date) => {
+        const today = new Date();
+        const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1);
+        if(date.toDateString() === today.toDateString()) return "сегодня";
+        if(date.toDateString() === tomorrow.toDateString()) return "завтра";
+        return `${date.getDate()} ${['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][date.getMonth()]}`;
+    };
+
+    function formatDuration(durationHours) {
+        if (durationHours === 0.5) return "30 мин";
+        if (durationHours === 1.5) return "1 ч 30 мин";
+        if (durationHours === 2.5) return "2 ч 30 мин";
+        if (durationHours === 3.5) return "3 ч 30 мин";
+        return `${durationHours} ч`;
+    }
+
+    function isTimePast(slot, date) {
+        const now = new Date();
+        const slotDate = new Date(date);
+        let [hour, minute] = slot.split(':').map(Number);
+        slotDate.setHours(hour, minute, 0, 0);
+        return slotDate < now;
+    }
+
+    function getShiftForDate(date) {
+        const startDate = new Date(2024, 0, 1);
+        const diffDays = Math.floor((date - startDate) / (1000 * 60 * 60 * 24));
+        return (diffDays % 2 === 0) ? 1 : 2;
+    }
+
+    function getHoursForDate(date) {
+        const today = new Date();
+        const isTodayView = date.toDateString() === today.toDateString();
+        
+        if (isTodayView && tempShiftMode === 'custom' && tempShiftStart && tempShiftEnd) {
+            return { start: tempShiftStart, end: tempShiftEnd };
+        }
+        if (isTodayView && tempShiftMode === 'cancelled') {
+            return null;
+        }
+        
+        if (shiftType === "2") {
+            const shiftNum = getShiftForDate(date);
+            if (shiftNum === 1) {
+                return { start: shift1Start, end: shift1End };
+            } else {
+                return { start: shift2Start, end: shift2End };
+            }
+        }
+        return { start: workStartHour, end: workEndHour };
+    }
+
+    function isShiftCancelledForDate(date) {
+        const today = new Date();
+        const isTodayView = date.toDateString() === today.toDateString();
+        return isTodayView && tempShiftMode === 'cancelled';
+    }
+
+    function saveToLocal() {
+        localStorage.setItem('master_appointments', JSON.stringify(appointments));
+        localStorage.setItem('master_services', JSON.stringify(services));
+        localStorage.setItem('work_schedule', JSON.stringify(workSchedule));
+        localStorage.setItem('work_start', workStartHour);
+        localStorage.setItem('work_end', workEndHour);
+        localStorage.setItem('shift_type', shiftType);
+        localStorage.setItem('shift1_start', shift1Start);
+        localStorage.setItem('shift1_end', shift1End);
+        localStorage.setItem('shift2_start', shift2Start);
+        localStorage.setItem('shift2_end', shift2End);
+        localStorage.setItem('temp_shift_mode', tempShiftMode);
+        localStorage.setItem('temp_shift_start', tempShiftStart);
+        localStorage.setItem('temp_shift_end', tempShiftEnd);
+        localStorage.setItem('temp_cancel_reason', tempCancelReason);
+    }
+
+    function loadShiftSettings() {
+        const savedShiftType = localStorage.getItem('shift_type');
+        const savedShift1Start = localStorage.getItem('shift1_start');
+        const savedShift1End = localStorage.getItem('shift1_end');
+        const savedShift2Start = localStorage.getItem('shift2_start');
+        const savedShift2End = localStorage.getItem('shift2_end');
+        const savedTempMode = localStorage.getItem('temp_shift_mode');
+        const savedTempStart = localStorage.getItem('temp_shift_start');
+        const savedTempEnd = localStorage.getItem('temp_shift_end');
+        const savedTempReason = localStorage.getItem('temp_cancel_reason');
+        
+        if (savedShiftType) shiftType = savedShiftType;
+        if (savedShift1Start) shift1Start = savedShift1Start;
+        if (savedShift1End) shift1End = savedShift1End;
+        if (savedShift2Start) shift2Start = savedShift2Start;
+        if (savedShift2End) shift2End = savedShift2End;
+        if (savedTempMode) tempShiftMode = savedTempMode;
+        if (savedTempStart) tempShiftStart = savedTempStart;
+        if (savedTempEnd) tempShiftEnd = savedTempEnd;
+        if (savedTempReason) tempCancelReason = savedTempReason;
+    }
+
+    function loadFromLocal() {
+        const saved = {
+            app: localStorage.getItem('master_appointments'),
+            serv: localStorage.getItem('master_services'),
+            sch: localStorage.getItem('work_schedule'),
+            start: localStorage.getItem('work_start'),
+            end: localStorage.getItem('work_end')
+        };
+        if (saved.app) appointments = JSON.parse(saved.app);
+        if (saved.serv) services = JSON.parse(saved.serv);
+        if (saved.sch) workSchedule = JSON.parse(saved.sch);
+        if (saved.start) workStartHour = saved.start;
+        if (saved.end) workEndHour = saved.end;
+        if (!services.length) services = [{ name: "Стрижка", price: 1200, duration: 1 }, { name: "Маникюр", price: 1500, duration: 1.5 }, { name: "Окрашивание", price: 2500, duration: 2 }];
+        if (!appointments.length) {
+            appointments = [
+                { id: Date.now()+1, clientName: "Екатерина", clientPhone: "+7 (999) 123-45-67", serviceName: "Стрижка", servicePrice: 1200, serviceDuration: 1, timeSlot: "10:30", dateStr: getTodayStr() },
+                { id: Date.now()+2, clientName: "Михаил", clientPhone: "+7 (999) 234-56-78", serviceName: "Окрашивание", servicePrice: 2500, serviceDuration: 2, timeSlot: "14:00", dateStr: getTodayStr() }
+            ];
+        }
+        loadShiftSettings();
+    }
+
+    // ОСНОВНАЯ ФУНКЦИЯ ОТОБРАЖЕНИЯ СМЕНЫ (ИСПРАВЛЕНА)
+    function updateShiftDisplay() {
+        const container = document.getElementById('shiftDisplayBlock');
+        if (!container) return;
+        
+        const today = new Date();
+        
+        if (isShiftCancelledForDate(currentViewDate)) {
+            container.innerHTML = `<div class="shift-cancelled-badge">
+                🔴 Смена отменена${tempCancelReason ? ': ' + tempCancelReason : ''}
+                <button class="shift-edit-btn" id="openShiftModalBtn" style="color:#991b1b;">✏️</button>
+            </div>`;
+        } 
+        else if (tempShiftMode === 'custom' && currentViewDate.toDateString() === today.toDateString() && tempShiftStart && tempShiftEnd) {
+            container.innerHTML = `<div class="shift-container">
+                <span class="shift-label">Смена:</span>
+                <span class="shift-hours-text">${tempShiftStart}–${tempShiftEnd}</span>
+                <button class="shift-edit-btn" id="openShiftModalBtn">✏️</button>
+            </div>`;
+        }
+        else {
+            const hours = getHoursForDate(currentViewDate);
+            if (hours) {
+                container.innerHTML = `<div class="shift-container">
+                    <span class="shift-label">Смена:</span>
+                    <span class="shift-hours-text">${hours.start}–${hours.end}</span>
+                    <button class="shift-edit-btn" id="openShiftModalBtn">✏️</button>
+                </div>`;
+            }
+        }
+        
+        const editBtn = document.getElementById('openShiftModalBtn');
+        if (editBtn) {
+            editBtn.removeEventListener('click', openShiftModal);
+            editBtn.addEventListener('click', openShiftModal);
+        }
+    }
+
+    function generateTimeSlotsForDate(date) {
+        const hours = getHoursForDate(date);
+        if (!hours) return [];
+        
+        let slots = [];
+        let start = parseInt(hours.start.split(':')[0])*60 + parseInt(hours.start.split(':')[1]);
+        let end = parseInt(hours.end.split(':')[0])*60 + parseInt(hours.end.split(':')[1]);
+        for(let t=start; t<end; t+=60) slots.push(`${Math.floor(t/60).toString().padStart(2,'0')}:${(t%60).toString().padStart(2,'0')}`);
+        return slots;
+    }
+
+    function isWorkingDay(date) { return workSchedule.workingDays.includes(date.getDay()); }
+
+    function renderSlots() {
+        const container = document.getElementById('slotsList');
+        if(!container) return;
+        
+        if (isShiftCancelledForDate(currentViewDate)) {
+            container.innerHTML = `<li class="empty-message" style="background:#fee2e2; border-left: 6px solid #dc2626;">
+                🔴 СМЕНА ОТМЕНЕНА НА СЕГОДНЯ<br>
+                ${tempCancelReason ? 'Причина: ' + escapeHtml(tempCancelReason) : 'Причина не указана'}<br>
+                Запись клиентов недоступна.
+            </li>`;
+            updateShiftDisplay();
+            return;
+        }
+        
+        const slots = generateTimeSlotsForDate(currentViewDate);
+        const dateStr = getTodayStr(currentViewDate);
+        const occupiedSlots = appointments.filter(a => a.dateStr === dateStr).map(a => a.timeSlot);
+        const isToday = currentViewDate.toDateString() === new Date().toDateString();
+        document.getElementById('currentDateLabel').innerText = formatDateLabel(currentViewDate);
+        
+        if(!slots.length) { container.innerHTML = '<li class="empty-message">Нет рабочих часов в эту смену</li>'; return; }
+        if(!isWorkingDay(currentViewDate)) { container.innerHTML = '<li class="empty-message">⚠️ Выходной день. Записи не принимаются.</li>'; return; }
+        
+        container.innerHTML = slots.map(slot => {
+            const isOccupied = occupiedSlots.includes(slot);
+            const app = appointments.find(a => a.dateStr === dateStr && a.timeSlot === slot);
+            const isPast = isToday && isTimePast(slot, currentViewDate);
+            if(isOccupied && app) {
+                return `<li class="slot-item occupied" onclick="openAppointmentCard(${app.id})">
+                    <div class="slot-time">${slot}</div>
+                    <div class="slot-info"><strong>${escapeHtml(app.clientName)}</strong><br>${escapeHtml(app.serviceName)}<br><span class="service-duration">⏱ ${formatDuration(app.serviceDuration || 1)}</span></div>
+                    <div class="slot-status occupied">📋 занято</div>
+                </li>`;
+            }
+            if(isPast) {
+                return `<li class="slot-item past" style="cursor:not-allowed;">
+                    <div class="slot-time">${slot}</div>
+                    <div class="slot-info">⏰ Время прошло</div>
+                    <div class="slot-status past">⌛ недоступно</div>
+                </li>`;
+            }
+            return `<li class="slot-item free" onclick="openFreeSlotModal('${slot}', '${dateStr}')">
+                <div class="slot-time">${slot}</div>
+                <div class="slot-info">🆓 Свободное время</div>
+                <div class="slot-status free">✧ свободно</div>
+            </li>`;
+        }).join('');
+        updateNavButtons();
+        updateShiftDisplay();
+    }
+
+    function updateNavButtons() {
+        const today = new Date();
+        const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1);
+        document.querySelectorAll('.date-nav-btn').forEach(btn => btn.classList.remove('active'));
+        if(currentViewDate.toDateString() === today.toDateString()) document.getElementById('todaySlotsBtn').classList.add('active');
+        else if(currentViewDate.toDateString() === tomorrow.toDateString()) document.getElementById('tomorrowSlotsBtn').classList.add('active');
+        else document.getElementById('selectDateBtn').classList.add('active');
+    }
+
+    function changeViewDate(date) {
+        currentViewDate = date;
+        renderSlots();
+    }
+
+    function renderCalendar() {
+        const year = calendarCurrentDate.getFullYear();
+        const month = calendarCurrentDate.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const startDayOfWeek = firstDay.getDay();
+        const daysInMonth = lastDay.getDate();
+        
+        document.getElementById('calendarMonthYear').innerText = `${['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'][month]} ${year}`;
+        
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+        const weekDays = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+        weekDays.forEach(day => { let d = document.createElement('div'); d.innerText = day; d.style.textAlign = 'center'; d.style.fontWeight = '600'; d.style.fontSize = '0.8rem'; grid.appendChild(d); });
+        
+        let startOffset = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
+        for(let i = 0; i < startOffset; i++) { let empty = document.createElement('div'); grid.appendChild(empty); }
+        
+        for(let d = 1; d <= daysInMonth; d++) {
+            let date = new Date(year, month, d);
+            let isWorking = isWorkingDay(date);
+            let dayDiv = document.createElement('div');
+            dayDiv.className = 'calendar-day' + (isWorking ? '' : ' disabled');
+            dayDiv.innerText = d;
+            if(isWorking) {
+                dayDiv.onclick = () => {
+                    changeViewDate(date);
+                    closeModal('calendarModal');
+                    document.getElementById('selectDateBtn').innerHTML = `📅 ${d} ${['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][month]}`;
+                };
+            }
+            grid.appendChild(dayDiv);
+        }
+    }
+
+    window.openCalendar = () => {
+        calendarCurrentDate = new Date(currentViewDate);
+        renderCalendar();
+        openModal('calendarModal');
+    };
+
+    let selectedFreeSlot = null;
+    window.openFreeSlotModal = (slot, dateStr) => {
+        const targetDate = new Date(dateStr);
+        if (isShiftCancelledForDate(targetDate)) {
+            alert("🔴 Смена отменена! Запись невозможна.");
+            return;
+        }
+        const isToday = new Date().toDateString() === targetDate.toDateString();
+        if(isToday && isTimePast(slot, targetDate)) {
+            alert("⏰ Это время уже прошло! Нельзя записать клиента в прошлое.");
+            return;
+        }
+        selectedFreeSlot = { slot, dateStr };
+        document.getElementById('freeSlotTime').innerHTML = `${slot} <span style="font-size:0.9rem;">(${dateStr.slice(5)})</span>`;
+        openModal('freeSlotModal');
+    };
+
+    window.openAppointmentCard = (id) => {
+        const app = appointments.find(a => a.id === id);
+        if(!app) return;
+        const phoneDisplay = app.clientPhone !== "Не указан" ? app.clientPhone : "Не указан";
+        document.getElementById('cardInfo').innerHTML = `
+            <div class="card-info-row"><div class="card-info-label">Клиент:</div><div class="card-info-value"><strong>${escapeHtml(app.clientName)}</strong></div></div>
+            <div class="card-info-row"><div class="card-info-label">Телефон:</div><div class="card-info-value">${escapeHtml(phoneDisplay)}</div></div>
+            <div class="card-info-row"><div class="card-info-label">Услуга:</div><div class="card-info-value">${escapeHtml(app.serviceName)} ${app.servicePrice ? app.servicePrice+'₽' : ''}</div></div>
+            <div class="card-info-row"><div class="card-info-label">Время:</div><div class="card-info-value">${app.timeSlot}</div></div>
+            <div class="card-info-row"><div class="card-info-label">Длительность:</div><div class="card-info-value">${formatDuration(app.serviceDuration || 1)}</div></div>
+            <div class="card-info-row"><div class="card-info-label">Дата:</div><div class="card-info-value">${app.dateStr.slice(5)}</div></div>
+            <button class="btn-call-card" id="callFromCardBtn">📞 Позвонить клиенту</button>
+            <button class="btn-delete-card" id="deleteFromCardBtn">🗑️ Удалить запись</button>
+        `;
+        openModal('cardModal');
+        setTimeout(() => {
+            document.getElementById('callFromCardBtn')?.addEventListener('click', () => {
+                if(!app.clientPhone || app.clientPhone === "Не указан") { alert("Номер не указан"); return; }
+                window.location.href = `tel:${app.clientPhone.replace(/[^0-9+]/g, '')}`;
+            });
+            document.getElementById('deleteFromCardBtn')?.addEventListener('click', () => deleteAppointment(app.id));
+        }, 50);
+    };
+
+    window.deleteAppointment = (id) => { if(confirm("Удалить запись?")) { appointments = appointments.filter(a => a.id !== id); saveToLocal(); renderSlots(); closeModal('cardModal'); } };
+    
+    function starHourForSlot(slot, dateStr) {
+        if(appointments.some(a => a.dateStr === dateStr && a.timeSlot === slot)) { alert("Это время уже занято!"); closeModal('freeSlotModal'); return; }
+        const now = new Date();
+        let [slotHour] = slot.split(':').map(Number);
+        if(dateStr === getTodayStr() && (slotHour < now.getHours() || (slotHour === now.getHours() && parseInt(slot.split(':')[1]) <= now.getMinutes()))) {
+            alert("⭐ Звёздный час работает только для времени на час вперед и далее!");
+            return;
+        }
+        const avServices = services.length ? services : [{ name: "Экспресс", price: 1000, duration: 1 }];
+        const names = ["⭐ Алиса","🔥 Дмитрий","✨ Елена","⭐ Виктор","💎 Ольга"];
+        const phones = ["+7 (999) 111-22-33","+7 (999) 222-33-44","+7 (999) 333-44-55"];
+        const serv = avServices[Math.floor(Math.random() * avServices.length)];
+        appointments.push({ id: Date.now(), clientName: names[Math.floor(Math.random() * names.length)] + "✨", clientPhone: phones[Math.floor(Math.random() * phones.length)], serviceName: serv.name, servicePrice: serv.price, serviceDuration: serv.duration || 1, timeSlot: slot, dateStr: dateStr });
+        saveToLocal(); renderSlots(); closeModal('freeSlotModal');
+        alert(`⭐ Запись добавлена на ${slot} (${dateStr.slice(5)})`);
+    }
+
+    function globalStarHour() {
+        const today = new Date();
+        if (isShiftCancelledForDate(today)) {
+            alert("⭐ Звёздный час недоступен. Смена отменена.");
+            return;
+        }
+        const now = new Date();
+        const slots = generateTimeSlotsForDate(today);
+        const todayStr = getTodayStr();
+        const occupied = appointments.filter(a => a.dateStr === todayStr).map(a => a.timeSlot);
+        const freeFuture = slots.filter(slot => {
+            let [h] = slot.split(':').map(Number);
+            return h > now.getHours() && !occupied.includes(slot);
+        });
+        if(!freeFuture.length) { alert("Нет свободных будущих слотов на сегодня"); return; }
+        const avServices = services.length ? services : [{ name: "Экспресс", price: 1000, duration: 1 }];
+        const names = ["⭐ Алиса","🔥 Дмитрий","✨ Елена","⭐ Виктор","💎 Ольга"];
+        const phones = ["+7 (999) 111-22-33","+7 (999) 222-33-44","+7 (999) 333-44-55"];
+        let added = 0;
+        for(let slot of freeFuture.slice(0,6)) {
+            const serv = avServices[Math.floor(Math.random() * avServices.length)];
+            appointments.push({ id: Date.now()+added, clientName: names[Math.floor(Math.random() * names.length)] + "✨", clientPhone: phones[Math.floor(Math.random() * phones.length)], serviceName: serv.name, servicePrice: serv.price, serviceDuration: serv.duration || 1, timeSlot: slot, dateStr: todayStr });
+            added++;
+        }
+        saveToLocal(); renderSlots();
+        alert(`⭐ Добавлено ${added} записей на сегодня`);
+    }
+
+    function openTimePicker() {
+        selectedDateTime = null;
+        renderDateSelector();
+        openModal('timePickerModal');
+    }
+
+    function renderDateSelector() {
+        const container = document.getElementById('dateSelector');
+        const dates = [];
+        for(let i=0; i<=7; i++) {
+            let date = new Date();
+            date.setDate(date.getDate() + i);
+            if(!isWorkingDay(date)) continue;
+            dates.push(date);
+        }
+        container.innerHTML = '';
+        dates.forEach((date, idx) => {
+            const dateStr = getTodayStr(date);
+            const display = `${date.getDate()} ${['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][date.getMonth()]}`;
+            const chip = document.createElement('div');
+            chip.style.cssText = 'background:#f1f5f9; padding:10px 18px; border-radius:40px; cursor:pointer; font-size:0.9rem; border:1px solid #e2e8f0; white-space:nowrap;';
+            if(idx === 0) chip.style.background = '#2c6e9e', chip.style.color = 'white';
+            chip.innerText = display;
+            chip.onclick = () => {
+                document.querySelectorAll('#dateSelector .date-chip').forEach(c => { c.style.background = '#f1f5f9'; c.style.color = '#1e293b'; });
+                chip.style.background = '#2c6e9e';
+                chip.style.color = 'white';
+                renderTimeSlots(dateStr);
+            };
+            container.appendChild(chip);
+        });
+        if(dates.length) renderTimeSlots(getTodayStr(dates[0]));
+    }
+
+    function renderTimeSlots(dateStr) {
+        const container = document.getElementById('slotsGrid');
+        if(!container) return;
+        const targetDate = new Date(dateStr);
+        const hours = getHoursForDate(targetDate);
+        if (!hours) {
+            container.innerHTML = '<div class="empty-message">Смена отменена</div>';
+            return;
+        }
+        const allSlots = generateTimeSlotsForDate(targetDate);
+        const occupied = appointments.filter(a => a.dateStr === dateStr).map(a => a.timeSlot);
+        const isToday = new Date().toDateString() === targetDate.toDateString();
+        container.innerHTML = '<style>.slots-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; max-height:320px; overflow-y:auto; padding:4px;}</style><div class="slots-grid" id="slotsGridInner"></div>';
+        const grid = document.getElementById('slotsGridInner');
+        if(!grid) return;
+        allSlots.forEach(slot => {
+            const isOccupied = occupied.includes(slot);
+            const isPast = isToday && isTimePast(slot, targetDate);
+            const slotDiv = document.createElement('div');
+            if(isOccupied || isPast) {
+                slotDiv.style.cssText = `background:#fee2e2; padding:14px 8px; border-radius:40px; text-align:center; cursor:not-allowed; border:1px solid #e2e8f0; font-weight:500; opacity:0.6; text-decoration:line-through; color:#991b1b`;
+                slotDiv.innerText = slot;
+            } else {
+                slotDiv.style.cssText = `background:#e6f7e6; padding:14px 8px; border-radius:40px; text-align:center; cursor:pointer; border:1px solid #e2e8f0; font-weight:500; color:#166534`;
+                slotDiv.innerText = slot;
+                slotDiv.onclick = () => {
+                    document.querySelectorAll('#slotsGridInner .time-slot').forEach(s => s.style.background = '#e6f7e6');
+                    slotDiv.style.background = '#2c6e9e';
+                    slotDiv.style.color = 'white';
+                    selectedDateTime = { dateStr, timeSlot: slot };
+                    document.getElementById('selectedTimeDisplay').innerHTML = `${dateStr.slice(5)} ${slot}`;
+                    setTimeout(() => closeModal('timePickerModal'), 200);
+                };
+            }
+            grid.appendChild(slotDiv);
+        });
+    }
+
+    function saveNewAppointmentWithDateTime() {
+        const targetDate = new Date(selectedDateTime.dateStr);
+        if (isShiftCancelledForDate(targetDate)) {
+            alert("❌ Смена отменена! Нельзя создавать записи.");
+            closeModal('addModal');
+            return;
+        }
+        let name = document.getElementById('modalClientName').value.trim();
+        if(!name) { alert("Введите имя клиента"); return; }
+        if(!selectedDateTime) { alert("Выберите дату и время"); return; }
+        let phone = document.getElementById('modalClientPhone').value.trim();
+        let sel = document.getElementById('modalServiceSelect');
+        let sName = "Без услуги", sPrice = 0, sDuration = 1;
+        if(sel.value) { let p = JSON.parse(sel.value); sName = p.name; sPrice = p.price; sDuration = p.duration || 1; }
+        if(appointments.some(a => a.dateStr === selectedDateTime.dateStr && a.timeSlot === selectedDateTime.timeSlot)) { alert("Это время уже занято!"); return; }
+        appointments.push({ id: Date.now(), clientName: name, clientPhone: phone || "Не указан", serviceName: sName, servicePrice: sPrice, serviceDuration: sDuration, timeSlot: selectedDateTime.timeSlot, dateStr: selectedDateTime.dateStr });
+        saveToLocal(); renderSlots(); closeModal('addModal');
+        document.getElementById('modalClientName').value = '';
+        document.getElementById('modalClientPhone').value = '';
+        document.getElementById('selectedTimeDisplay').innerHTML = 'не выбрано';
+        selectedDateTime = null;
+        alert("✓ Запись добавлена");
+    }
+
+    function renderServiceList() {
+        const container = document.getElementById('serviceList');
+        if(!container) return;
+        
+        if (!services.length) {
+            container.innerHTML = '<li class="empty-message">Нет услуг. Нажмите "➕ Добавить услугу"</li>';
+            return;
+        }
+        
+        container.innerHTML = services.map((s, idx) => `
+            <li class="service-item">
+                <div class="service-info">
+                    <div class="service-name">${escapeHtml(s.name)}</div>
+                    <div class="service-details">
+                        <span class="service-price">${s.price} ₽</span>
+                        <span class="service-duration"> • ⏱ ${formatDuration(s.duration || 1)}</span>
+                    </div>
+                </div>
+                <div class="service-actions">
+                    <button class="edit-service-btn" onclick="openEditServiceModal(${idx})">✏️</button>
+                    <button class="delete-btn" onclick="deleteService(${idx})">🗑️</button>
+                </div>
+            </li>
+        `).join('');
+    }
+    
+    window.openEditServiceModal = (idx) => {
+        editingServiceIndex = idx;
+        const service = services[idx];
+        document.getElementById('editServiceName').value = service.name;
+        document.getElementById('editServicePrice').value = service.price;
+        initDurationButtons('editDurationButtons', 'editServiceDuration', service.duration || 1);
+        openModal('editServiceModal');
+    };
+    
+    function saveServiceEdit() {
+        if (editingServiceIndex === null) return;
+        const newName = document.getElementById('editServiceName').value.trim();
+        const newPrice = parseInt(document.getElementById('editServicePrice').value);
+        const newDuration = parseFloat(document.getElementById('editServiceDuration').value);
+        if (!newName) {
+            alert("Введите название услуги");
+            return;
+        }
+        services[editingServiceIndex] = { name: newName, price: isNaN(newPrice) ? 0 : newPrice, duration: newDuration };
+        saveToLocal();
+        renderServiceList();
+        updateServiceSelects();
+        renderQuickServices();
+        closeModal('editServiceModal');
+        editingServiceIndex = null;
+        alert("Услуга обновлена");
+    }
+    
+    window.deleteService = (idx) => { 
+        if(confirm("Удалить услугу?")) { 
+            services.splice(idx,1); 
+            saveToLocal(); 
+            renderServiceList();
+            updateServiceSelects();
+            renderQuickServices();
+        } 
+    };
+    
+    function addServiceFromModal() {
+        let name = document.getElementById('newServiceName').value.trim();
+        let price = parseInt(document.getElementById('newServicePrice').value);
+        let duration = parseFloat(document.getElementById('newServiceDuration').value);
+        if(!name) { alert("Введите название услуги"); return; }
+        services.push({ name, price: isNaN(price) ? 0 : price, duration: duration });
+        saveToLocal();
+        document.getElementById('newServiceName').value = '';
+        document.getElementById('newServicePrice').value = '';
+        document.getElementById('newServiceDuration').value = '1';
+        initDurationButtons('newDurationButtons', 'newServiceDuration', 1);
+        renderServiceList();
+        updateServiceSelects();
+        renderQuickServices();
+        closeModal('addServiceModal');
+        alert("Услуга добавлена");
+    }
+    
+    function updateServiceSelects() {
+        let select = document.getElementById('modalServiceSelect');
+        if(select) select.innerHTML = '<option value="">-- Выберите услугу --</option>' + services.map(s => `<option value='${JSON.stringify({name:s.name, price:s.price, duration:s.duration || 1})}'>${s.name} (${s.price}₽, ${formatDuration(s.duration || 1)})</option>`).join('');
+    }
+    
+    function renderQuickServices() {
+        const container = document.getElementById('quickServices');
+        if(container) container.innerHTML = services.slice(0,4).map(s => `<div class="service-quick-btn" onclick="document.getElementById('modalServiceSelect').value='${JSON.stringify({name:s.name, price:s.price, duration:s.duration || 1})}'">${s.name} (${s.price}₽)</div>`).join('');
+    }
+
+    function saveShiftSettings() {
+        const newShiftType = document.querySelector('.shift-type-btn.active-shift-type')?.getAttribute('data-shift') || "1";
+        shiftType = newShiftType;
+        
+        workStartHour = document.getElementById('workStart').value;
+        workEndHour = document.getElementById('workEnd').value;
+        shift1Start = document.getElementById('shift1Start').value;
+        shift1End = document.getElementById('shift1End').value;
+        shift2Start = document.getElementById('shift2Start').value;
+        shift2End = document.getElementById('shift2End').value;
+        
+        saveToLocal();
+        renderSlots();
+        updateShiftDisplay();
+        alert("Настройки смен сохранены");
+    }
+
+    function setShiftTypeUI(type) {
+        const singleBlock = document.getElementById('singleShiftBlock');
+        const doubleBlock = document.getElementById('doubleShiftBlock');
+        const shiftBtns = document.querySelectorAll('.shift-type-btn');
+        
+        shiftBtns.forEach(btn => {
+            if (btn.getAttribute('data-shift') === type) {
+                btn.classList.add('active-shift-type');
+            } else {
+                btn.classList.remove('active-shift-type');
+            }
+        });
+        
+        if (type === "2") {
+            singleBlock.style.display = 'none';
+            doubleBlock.style.display = 'block';
+        } else {
+            singleBlock.style.display = 'block';
+            doubleBlock.style.display = 'none';
+        }
+    }
+
+    function updateScheduleUI() {
+        const label = document.getElementById('currentScheduleLabel');
+        if(label) label.innerText = { "5/2":"5/2 (пн-пт)", "6/1":"6/1 (вс-пт)", "2/2":"2/2 (цикл)", "custom":"Другой" }[workSchedule.type] || "5/2";
+        document.querySelectorAll('.schedule-btn').forEach(btn => btn.classList.toggle('active-schedule', btn.getAttribute('data-schedule') === workSchedule.type));
+        document.getElementById('customDaysPanel').style.display = workSchedule.type === 'custom' ? 'block' : 'none';
+        const days = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+        document.getElementById('weekdaysContainer').innerHTML = days.map((d,i) => `<div class="weekday-check"><input type="checkbox" value="${i}" id="day_${i}" ${workSchedule.workingDays.includes(i) ? 'checked' : ''}><label for="day_${i}">${d}</label></div>`).join('');
+    }
+    
+    window.saveCustomSchedule = () => {
+        let selected = [...document.querySelectorAll('#weekdaysContainer input:checked')].map(cb => parseInt(cb.value));
+        if(!selected.length) { alert("Выберите дни"); return; }
+        workSchedule = { type: "custom", workingDays: selected, customRaw: selected };
+        saveToLocal(); updateScheduleUI(); renderSlots();
+        alert("График сохранён");
+    };
+    
+    function setScheduleType(type) {
+        const types = { "5/2": [1,2,3,4,5], "6/1": [0,1,2,3,4,5], "2/2": [1,2,4,5,0], "custom": workSchedule.customRaw || [1,2,3] };
+        workSchedule = { type, workingDays: types[type], customRaw: workSchedule.customRaw || [1,2,3] };
+        saveToLocal(); updateScheduleUI(); renderSlots();
+    }
+
+    function openShiftModal() {
+        document.getElementById('shiftModeSelect').value = tempShiftMode;
+        document.getElementById('shiftStartTime').value = tempShiftStart || (shiftType === "2" ? shift1Start : workStartHour);
+        document.getElementById('shiftEndTime').value = tempShiftEnd || (shiftType === "2" ? shift2End : workEndHour);
+        document.getElementById('cancelReason').value = tempCancelReason || "";
+        
+        const customBlock = document.getElementById('customHoursBlock');
+        const cancelBlock = document.getElementById('cancelReasonBlock');
+        
+        if (tempShiftMode === 'custom') {
+            customBlock.style.display = 'block';
+            cancelBlock.style.display = 'none';
+        } else if (tempShiftMode === 'cancelled') {
+            customBlock.style.display = 'none';
+            cancelBlock.style.display = 'block';
+        } else {
+            customBlock.style.display = 'none';
+            cancelBlock.style.display = 'none';
+        }
+        
+        openModal('shiftModal');
+    }
+
+    function bindShiftSelectListener() {
+        const select = document.getElementById('shiftModeSelect');
+        if (!select) return;
+        select.addEventListener('change', function() {
+            const customBlock = document.getElementById('customHoursBlock');
+            const cancelBlock = document.getElementById('cancelReasonBlock');
+            if (this.value === 'custom') {
+                customBlock.style.display = 'block';
+                cancelBlock.style.display = 'none';
+            } else if (this.value === 'cancelled') {
+                customBlock.style.display = 'none';
+                cancelBlock.style.display = 'block';
+            } else {
+                customBlock.style.display = 'none';
+                cancelBlock.style.display = 'none';
+            }
+        });
+    }
+
+    function applyTempShift() {
+        const newMode = document.getElementById('shiftModeSelect').value;
+        tempShiftMode = newMode;
+        
+        if (newMode === 'custom') {
+            tempShiftStart = document.getElementById('shiftStartTime').value;
+            tempShiftEnd = document.getElementById('shiftEndTime').value;
+            tempCancelReason = "";
+        } else if (newMode === 'cancelled') {
+            tempCancelReason = document.getElementById('cancelReason').value || "Болезнь";
+            tempShiftStart = "";
+            tempShiftEnd = "";
+        } else {
+            tempShiftStart = "";
+            tempShiftEnd = "";
+            tempCancelReason = "";
+        }
+        
+        saveToLocal();
+        renderSlots();
+        closeModal('shiftModal');
+        
+        if (tempShiftMode === 'cancelled') {
+            alert("🔴 Смена на сегодня отменена");
+        } else if (tempShiftMode === 'custom') {
+            alert(`✅ На сегодня установлены часы: ${tempShiftStart}–${tempShiftEnd}`);
+        } else {
+            alert("✅ Временный режим сброшен, работаем по обычному графику");
+        }
+    }
+
+    function resetTempShift() {
+        tempShiftMode = "default";
+        tempShiftStart = "";
+        tempShiftEnd = "";
+        tempCancelReason = "";
+        saveToLocal();
+        renderSlots();
+        closeModal('shiftModal');
+        alert("🔄 Временный режим сброшен");
+    }
+
+    window.resetAllData = () => {
+        if(confirm("⚠️ ВНИМАНИЕ! Это удалит ВСЕ записи, услуги и сбросит настройки. Продолжить?")) {
+            localStorage.clear();
+            appointments = [];
+            services = [{ name: "Стрижка", price: 1200, duration: 1 }, { name: "Маникюр", price: 1500, duration: 1.5 }, { name: "Окрашивание", price: 2500, duration: 2 }];
+            workSchedule = { type: "5/2", workingDays: [1,2,3,4,5], customRaw: [1,2,3,4,5] };
+            workStartHour = "09:00"; workEndHour = "21:00";
+            shiftType = "1";
+            shift1Start = "09:00"; shift1End = "14:00";
+            shift2Start = "14:00"; shift2End = "21:00";
+            tempShiftMode = "default";
+            tempShiftStart = "";
+            tempShiftEnd = "";
+            tempCancelReason = "";
+            appointments.push({ id: Date.now(), clientName: "Екатерина", clientPhone: "+7 (999) 123-45-67", serviceName: "Стрижка", servicePrice: 1200, serviceDuration: 1, timeSlot: "10:30", dateStr: getTodayStr() });
+            appointments.push({ id: Date.now()+1, clientName: "Михаил", clientPhone: "+7 (999) 234-56-78", serviceName: "Окрашивание", servicePrice: 2500, serviceDuration: 2, timeSlot: "14:00", dateStr: getTodayStr() });
+            saveToLocal();
+            renderAll();
+            alert("✅ Все данные сброшены");
+        }
+    };
+
+    function initDurationButtons(containerId, hiddenInputId, selectedValue = 1) {
+        const container = document.getElementById(containerId);
+        const hiddenInput = document.getElementById(hiddenInputId);
+        if (!container) return;
+        
+        const buttons = container.querySelectorAll('.duration-btn');
+        buttons.forEach(btn => {
+            btn.classList.remove('active-duration');
+            if (parseFloat(btn.dataset.duration) === selectedValue) {
+                btn.classList.add('active-duration');
+            }
+            btn.removeEventListener('click', btn._listener);
+            btn._listener = function(e) {
+                e.preventDefault();
+                buttons.forEach(b => b.classList.remove('active-duration'));
+                this.classList.add('active-duration');
+                hiddenInput.value = this.dataset.duration;
+            };
+            btn.addEventListener('click', btn._listener);
+        });
+        hiddenInput.value = selectedValue;
+    }
+
+    const escapeHtml = (str) => str ? str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]) : '';
+    const openModal = (id) => document.getElementById(id).classList.add('active');
+    window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+
+    function updateDateTimeWidget() {
+        const now = new Date();
+        const months = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+        const days = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+        document.getElementById('dateSmall').innerText = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+        document.getElementById('timeLarge').innerHTML = now.toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+    }
+    setInterval(updateDateTimeWidget, 1000);
+
+    function renderAll() { 
+        renderServiceList(); 
+        updateServiceSelects(); 
+        renderQuickServices(); 
+        renderSlots(); 
+        updateScheduleUI(); 
+        document.getElementById('workStart').value = workStartHour; 
+        document.getElementById('workEnd').value = workEndHour;
+        document.getElementById('shift1Start').value = shift1Start;
+        document.getElementById('shift1End').value = shift1End;
+        document.getElementById('shift2Start').value = shift2Start;
+        document.getElementById('shift2End').value = shift2End;
+        updateShiftDisplay();
+        setShiftTypeUI(shiftType);
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active-tab'));
+        document.getElementById(`${tabId}-tab`).classList.add('active-tab');
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId));
+        if(tabId === 'settings') { renderServiceList(); updateScheduleUI(); setShiftTypeUI(shiftType); }
+        if(tabId === 'work') renderSlots();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadFromLocal();
+        saveToLocal();
+        renderAll();
+        updateDateTimeWidget();
+        bindShiftSelectListener();
+        
+        initDurationButtons('newDurationButtons', 'newServiceDuration', 1);
+        
+        document.querySelectorAll('.shift-type-btn').forEach(btn => btn.addEventListener('click', () => setShiftTypeUI(btn.getAttribute('data-shift'))));
+        document.getElementById('saveShiftSettingsBtn').addEventListener('click', saveShiftSettings);
+        document.getElementById('saveShiftBtn').addEventListener('click', applyTempShift);
+        document.getElementById('resetShiftBtn').addEventListener('click', resetTempShift);
+        
+        document.getElementById('openAddServiceModalBtn').addEventListener('click', () => openModal('addServiceModal'));
+        document.getElementById('confirmAddServiceBtn').addEventListener('click', addServiceFromModal);
+        document.getElementById('confirmEditServiceBtn').addEventListener('click', saveServiceEdit);
+        
+        document.querySelectorAll('.schedule-btn').forEach(btn => btn.addEventListener('click', () => setScheduleType(btn.getAttribute('data-schedule'))));
+        document.querySelectorAll('.nav-item[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'))));
+        document.getElementById('starHourBtn').addEventListener('click', globalStarHour);
+        document.getElementById('openModalBtn').addEventListener('click', () => openModal('addModal'));
+        document.getElementById('timeSelectButton').addEventListener('click', openTimePicker);
+        document.getElementById('saveAppointmentBtn').addEventListener('click', saveNewAppointmentWithDateTime);
+        document.getElementById('newFromFreeBtn').addEventListener('click', () => { if(selectedFreeSlot) { closeModal('freeSlotModal'); saveNewAppointmentWithDateTime(); } });
+        document.getElementById('starForThisSlotBtn').addEventListener('click', () => { if(selectedFreeSlot) starHourForSlot(selectedFreeSlot.slot, selectedFreeSlot.dateStr); });
+        document.getElementById('todaySlotsBtn').addEventListener('click', () => changeViewDate(new Date()));
+        document.getElementById('tomorrowSlotsBtn').addEventListener('click', () => { let d = new Date(); d.setDate(d.getDate()+1); changeViewDate(d); });
+        document.getElementById('selectDateBtn').addEventListener('click', () => openCalendar());
+        document.getElementById('prevMonthBtn').addEventListener('click', () => { calendarCurrentDate.setMonth(calendarCurrentDate.getMonth()-1); renderCalendar(); });
+        document.getElementById('nextMonthBtn').addEventListener('click', () => { calendarCurrentDate.setMonth(calendarCurrentDate.getMonth()+1); renderCalendar(); });
+        switchTab('work');
+    });
+</script>
+</body>
+</html>
